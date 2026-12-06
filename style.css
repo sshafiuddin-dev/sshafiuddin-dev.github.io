@@ -544,3 +544,10 @@ section { position: relative; }
 .side-links { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
 @media (max-width: 860px) { .side-list { grid-template-columns: 1fr; } }
 @media (max-width: 500px) { .side-item { flex-direction: column; align-items: flex-start; gap: .6rem; } .side-links { align-items: flex-start; } }
+
+/* The SoD card is built by app.js after first paint, so on wide screens it jumps from about 340px to about 750px tall and pushes the page down
+   (layout shift). Reserve its height up front. Values are just under the measured heights at 1280px and up (759px, or 691px with reduced
+   motion, which starts in the shorter "clean" scenario); re-measure if the card's content changes. */
+@media (min-width: 80rem) and (prefers-reduced-motion: no-preference) { .sod { min-height: 750px; } }
+@media (min-width: 80rem) and (prefers-reduced-motion: reduce) { .sod { min-height: 685px; } }
+

@@ -17,14 +17,11 @@ themeBtn.addEventListener('click', () => {
   (window.swapTheme || ((fn) => fn()))(apply, themeBtn); // motion.js adds the circular reveal when it can
 });
 
-// Hero name: one span per letter so they can rise in sequence
+// Hero name: one masked span per word so the words can rise in sequence
 const h1 = $('hero-name');
 const name = h1.textContent;
 h1.setAttribute('aria-label', name);
-let n = 0;
-h1.innerHTML = name.split(' ').map(w =>
-  `<span class="word" aria-hidden="true">${[...w].map(c => `<span class="ch" style="--i:${n++}">${c}</span>`).join('')}</span>`
-).join(' ');
+h1.innerHTML = name.split(' ').map(w => `<span class="w" aria-hidden="true"><span class="wi">${w}</span></span>`).join(' ');
 
 // Segregation-of-duties matrix
 const ROLES = ['AP clerk', 'Vendor maintainer', 'Payment approver', 'Payroll admin', 'Payroll processor', 'Role designer', 'Security admin'];
@@ -254,7 +251,7 @@ document.querySelector('.sod-presets').addEventListener('click', (e) => {
 });
 reviewBtn.addEventListener('click', review);
 render();
-if (!calm) setTimeout(review, root.classList.contains('js-motion') ? 2400 : 1500); // let the hero entrance finish first
+if (!calm) setTimeout(review, (root.classList.contains('js-motion') ? 1700 : 1500) + (root.classList.contains('js-pre') ? 1000 : 0)); // let the preloader and hero entrance finish first
 
 // Ambient motion (rings, comets, marquee, button borders): one nav toggle pauses all of it, remembered
 // per browser; loops that are off-screen rest on their own.

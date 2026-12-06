@@ -144,11 +144,6 @@ section { padding-block: clamp(4rem, 9vw, 7.5rem); border-top: 1px solid var(--l
 @keyframes border-spin { to { --ba: 360deg; } }
 
 /* Typewriter caret (motion.js) and the demo cursor that drives the SoD card on first load */
-.tw-c { opacity: 0; }
-.tw-c.on { opacity: 1; }
-.tw-caret { position: relative; }
-.tw-caret::after { content: ""; position: absolute; right: -3px; top: .12em; bottom: .05em; width: 2px; background: var(--clear); animation: blink .9s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
 .sod-cursor { position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: flex-start; gap: .1rem; pointer-events: none; opacity: 0; }
 .sod-cursor svg { width: 22px; height: 22px; fill: var(--clear); stroke: var(--surface); stroke-width: 1.2; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .25)); }
 .sod-cursor span { margin-top: 16px; padding: .3rem .65rem; border-radius: 99px; background: var(--clear); color: var(--surface); font: 600 .78rem/1 var(--body); white-space: nowrap; }
@@ -182,8 +177,6 @@ h1 {
   font: 800 clamp(3.1rem, 7.2vw, 6rem)/.9 var(--display);
   font-stretch: 88%; letter-spacing: -.02em;
 }
-h1 .word { display: inline-block; white-space: nowrap; }
-h1 .ch { display: inline-block; }
 .hero-lede { font: 500 clamp(1.25rem, 2.1vw, 1.6rem)/1.3 var(--display); max-width: 26ch; margin-top: 1.75rem; text-wrap: balance; }
 .hero-sub { color: var(--muted); max-width: 46ch; margin-top: 1rem; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
@@ -471,10 +464,13 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
-.js-motion .orbits .ring, .js-motion .orbits .orb-chip, .js-motion .orbits .core, .js-motion .hero-badge, .js-motion h1 .ch, .js-motion .hero-lede, .js-motion .hero-sub, .js-motion .hero-cta, .js-motion .sod, .js-motion [data-reveal] { opacity: 0; }
+.js-motion .orbits .ring, .js-motion .orbits .orb-chip, .js-motion .orbits .core, .js-motion .hero-badge, .js-motion h1 .wi, .js-motion .hero-lede, .js-motion .hero-sub, .js-motion .hero-cta, .js-motion .sod, .js-motion [data-reveal] { opacity: 0; }
 h2 { position: relative; isolation: isolate; }
 h2 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
 h2 .wi { display: inline-block; }
+/* the hero name uses the same mask, with room above for tall letters at its tight line height */
+h1 .w { display: inline-block; overflow: hidden; vertical-align: top; white-space: nowrap; padding: .12em 0 .14em; margin: -.12em 0 -.14em; }
+h1 .wi { display: inline-block; }
 section { position: relative; }
 .rule { position: absolute; top: -1px; left: 0; width: 100%; height: 2px; background: var(--clear); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
 .sweep { position: absolute; inset: .06em -.18em; z-index: -1; border-radius: 4px; pointer-events: none; transform-origin: 0 50%; transform: scaleX(0); background: color-mix(in srgb, var(--clear) 24%, transparent); }
@@ -519,3 +515,18 @@ section { position: relative; }
   .job-row h3 { grid-column: 1 / -1; }
   .job-row span:empty { display: none; }
 }
+
+/* Preloader (first view per session): initials rise, a rule draws, the curtain lifts. About 1.2s, pure CSS, so it clears on time even if scripts stall.
+   boot.js switches it on with .js-pre (never for reduced motion); motion.js adds .pre-skip when the visitor presses a key or clicks. */
+.pre { display: none; }
+.js-pre .pre {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: .9rem;
+  background: var(--band); color: var(--band-ink); animation: pre-lift .3s cubic-bezier(.76, 0, .24, 1) .9s forwards;
+}
+.pre-mark { overflow: hidden; height: 1.15em; font: 800 clamp(3.2rem, 9vw, 5rem)/1.15 var(--display); letter-spacing: -.04em; }
+.pre-mark span { display: block; animation: pre-rise .6s var(--ease) both; }
+.pre-rule { width: 7.5rem; height: 2px; background: var(--clear); transform-origin: 0 50%; animation: pre-draw .4s var(--ease) .5s both; }
+.js-pre.pre-skip .pre { animation: pre-lift .2s ease-in forwards; }
+@keyframes pre-rise { from { transform: translateY(105%); } }
+@keyframes pre-draw { from { transform: scaleX(0); } }
+@keyframes pre-lift { to { transform: translateY(-101%); } }

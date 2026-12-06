@@ -59,7 +59,6 @@
   const hidden = [];
   const restore = () => {
     root.classList.remove('js-motion');
-    document.querySelectorAll('.tw-c').forEach(c => c.classList.add('on'));
     hidden.forEach(el => { el.style.opacity = ''; el.style.translate = ''; el.style.rotate = ''; el.style.scale = ''; });
   };
 
@@ -72,6 +71,7 @@
       gap: { letters: .035, words: .06, chips: .04, list: .08 },
       spring: { snappy: { type: spring, bounce: .12, duration: .55 }, pop: { type: spring, bounce: .35, duration: .7 } },
       follow: { k: 220, c: 24 }, // pointer-driven springs
+      pre: { hero: 1 },          // seconds before the hero starts when the preloader is showing (the curtain lifts at .9)
     };
     const $$ = (s, r = document) => [...r.querySelectorAll(s)];
     const hide = (els) => els.forEach(el => { el.style.opacity = '0'; hidden.push(el); });
@@ -81,8 +81,18 @@
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     /* ---------- Phase 1: hero sequence ---------- */
-    const chars = $$('h1 .ch'), bits = $$('.hero-sub, .hero-cta'), card = $$('.sod'), cells = $$('.sod .cell'), badge = $$('.hero-badge');
-    hide([...badge, ...chars, ...bits, ...card, ...cells]);
+    const words = $$('h1 .wi'), bits = $$('.hero-sub, .hero-cta'), card = $$('.sod'), cells = $$('.sod .cell'), badge = $$('.hero-badge'), lede = $$('.hero-lede');
+    hide([...badge, ...lede, ...bits, ...card, ...cells]);
+    words.forEach(w => { w.style.translate = '0px 105%'; hidden.push(w); });
+    // With the preloader showing, the hero waits for the curtain; a key press or click skips ahead and speeds the hero up to match.
+    const t0 = root.classList.contains('js-pre') ? T.pre.hero : 0, heroA = [];
+    const go = (...a) => { const c = animate(...a); heroA.push(c); return c; };
+    if (t0) {
+      const skip = () => { root.classList.add('pre-skip'); heroA.forEach(c => { c.speed = 6; }); };
+      addEventListener('keydown', skip, { once: true });
+      document.querySelector('.pre').addEventListener('pointerdown', skip, { once: true });
+      setTimeout(() => root.classList.remove('js-pre', 'pre-skip'), 1500);
+    }
     $$('h2').forEach(h => { // words rise out of a mask; aria-label keeps the heading readable
       const text = h.textContent.trim().replace(/\s+/g, ' ');
       h.setAttribute('aria-label', text);
@@ -96,38 +106,18 @@
     });
     root.classList.remove('js-motion'); // our inline styles hold everything hidden from here
 
-    animate(badge, { opacity: [0, 1], translate: up(T.dist.md) }, { duration: .6, ease: T.ease, delay: .05 });
+    go(badge, { opacity: [0, 1], translate: up(T.dist.md) }, { duration: .6, ease: T.ease, delay: .05 + t0 });
     // Hero exit: as the page scrolls past, the hero content recedes (scrubbed by scroll, not timed).
     const heroEl = document.querySelector('.hero'), heroGrid = document.querySelector('.hero-grid');
     if (heroEl && heroGrid) {
       scroll(animate(heroGrid, { opacity: [1, .15], transform: ['translateY(0px) scale(1)', 'translateY(-36px) scale(.975)'] }, { ease: 'linear' }),
         { target: heroEl, offset: ['start start', 'end start'] });
     }
-    animate(chars, { opacity: [0, 1], translate: up(T.dist.lg * 4.4), rotate: ['6deg', '0deg'] },
-      { duration: .7, ease: T.ease, delay: stagger(T.gap.letters) });
-    /* Typewriter lede: screen readers get the sentence whole (sr-only copy); the typed letters are aria-hidden
-       spans whose opacity flips one by one, so the line never reflows while it types. */
-    const lede = document.querySelector('.hero-lede');
-    let typed = .55;
-    if (lede) {
-      const text = lede.textContent.trim();
-      const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = text;
-      const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true');
-      const cs = [...text].map(ch => { const c = document.createElement('span'); c.className = 'tw-c'; c.textContent = ch; vis.append(c); return c; });
-      lede.textContent = ''; lede.append(sr, vis);
-      const start = 1.0, per = .02; typed = start + cs.length * per;
-      let i = 0, last = null;
-      const step = () => {
-        if (last) last.classList.remove('tw-caret');
-        if (i >= cs.length) { setTimeout(() => last && last.classList.remove('tw-caret'), 1800); if (last) last.classList.add('tw-caret'); return; }
-        last = cs[i++]; last.classList.add('on', 'tw-caret');
-        setTimeout(step, per * 1000);
-      };
-      setTimeout(step, start * 1000);
-    }
-    animate(bits, { opacity: [0, 1], translate: up(T.dist.md) }, { duration: .7, ease: T.ease, delay: stagger(.12, { startDelay: typed }) });
+    go(words, { translate: ['0px 105%', '0px 0px'] }, { duration: .8, ease: T.ease, delay: stagger(.12, { startDelay: .15 + t0 }) });
+    go(lede, { opacity: [0, 1], translate: up(T.dist.md) }, { duration: .7, ease: T.ease, delay: .6 + t0 });
+    go(bits, { opacity: [0, 1], translate: up(T.dist.md) }, { duration: .7, ease: T.ease, delay: stagger(.12, { startDelay: .8 + t0 }) });
 
-    /* Demo cursor: drifts in, "clicks" Run access review as the auto-play review fires (app.js, 2.4s), then leaves. */
+    /* Demo cursor: drifts in, "clicks" Run access review as the auto-play review fires (app.js), then leaves. */
     const sodCard = document.querySelector('.sod'), reviewBtn = document.getElementById('sod-review');
     if (sodCard && reviewBtn) {
       const cur = document.createElement('div');
@@ -141,21 +131,21 @@
         const b = t.getBoundingClientRect(), press = t;
         const to = [b.left - c.left + b.width * .55, b.top - c.top + b.height * .45];
         const from = [c.width * .82, c.height * .42];
-        animate(cur, { opacity: [0, 1] }, { duration: .25 });
-        animate(cur, { translate: [`${from[0]}px ${from[1]}px`, `${to[0]}px ${to[1]}px`] }, { duration: .8, ease: T.ease });
+        animate(cur, { opacity: [0, 1] }, { duration: .2 });
+        animate(cur, { translate: [`${from[0]}px ${from[1]}px`, `${to[0]}px ${to[1]}px`] }, { duration: .6, ease: T.ease });
         setTimeout(() => {
-          animate(cur.querySelector('svg'), { scale: [1, .78, 1] }, { duration: .28 });
-          animate(press, { scale: [1, .9, 1] }, { duration: .28 });
-        }, 900);
+          animate(cur.querySelector('svg'), { scale: [1, .78, 1] }, { duration: .24 });
+          animate(press, { scale: [1, .9, 1] }, { duration: .24 });
+        }, 650);
         setTimeout(() => {
-          animate(cur, { translate: [`${to[0]}px ${to[1]}px`, `${to[0] + 40}px ${to[1] + 26}px`], opacity: [1, 0] }, { duration: .7, ease: T.ease });
-        }, 2300);
-      }, 1450);
+          animate(cur, { translate: [`${to[0]}px ${to[1]}px`, `${to[0] + 40}px ${to[1] + 26}px`], opacity: [1, 0] }, { duration: .5, ease: T.ease });
+        }, 1150);
+      }, 1000 + t0 * 1000);
     }
-    animate(card, { opacity: [0, 1], translate: up(T.dist.md) }, { duration: .8, ease: T.ease, delay: .35 });
-    const ripple = (i) => .75 + Math.hypot(i % 7 - 3, Math.floor(i / 7) - 3) * .06; // outward from the matrix centre
-    animate(cells, { opacity: [0, 1] }, { duration: .3, delay: ripple });
-    animate(cells, { scale: [.2, 1] }, { ...T.spring.pop, delay: ripple });
+    go(card, { opacity: [0, 1], translate: up(T.dist.md) }, { duration: .8, ease: T.ease, delay: .35 + t0 });
+    const ripple = (i) => t0 + .75 + Math.hypot(i % 7 - 3, Math.floor(i / 7) - 3) * .06; // outward from the matrix centre
+    go(cells, { opacity: [0, 1] }, { duration: .3, delay: ripple });
+    go(cells, { scale: [.2, 1] }, { ...T.spring.pop, delay: ripple });
 
     /* ---------- Phase 1: scroll reveals ---------- */
     $$('h2').forEach(h => {
@@ -282,8 +272,8 @@
 
     if (fine && capable) {
       /* buttons lean toward the pointer */
-      const magnets = $$('.hero-cta .btn, .btn-send').map(el => ({
-        el, set: follow((v, rest) => { el.style.translate = rest && !v.x && !v.y ? '' : `${v.x}px ${v.y}px`; }, { x: 0, y: 0 }),
+      const magnets = $$('.hero-cta .btn-primary, .btn-send').map(el => ({
+        el, set: follow((v, rest) => { el.style.translate = rest && !v.x && !v.y ? '' : `${v.x}px ${v.y}px`; }, { x: 0, y: 0 }, { k: 170, c: 11 }), // under-damped: a springy return
       }));
       let queued = false;
       const lean = (e) => {
@@ -292,8 +282,8 @@
           queued = false;
           magnets.forEach(({ el, set }) => {
             const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-            const near = Math.hypot(dx, dy) < Math.max(r.width, r.height) * .9 + 30;
-            const cap = (n) => Math.max(-9, Math.min(9, n * .25));
+            const near = Math.hypot(dx, dy) < 130; // 13g's pull radius
+            const cap = (n) => Math.max(-16, Math.min(16, n * .35));
             set(near ? { x: cap(dx), y: cap(dy) } : { x: 0, y: 0 });
           });
         });

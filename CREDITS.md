@@ -8,4 +8,4 @@ The credits for IqamaHub (its own repo and site) are in [salahhub's CREDITS.md](
 | Animation | [Motion](https://motion.dev/) © Motion B.V. | MIT, see `vendor/MOTION-LICENSE.md` | `vendor/motion.min.js` |
 | Smooth scroll | [Lenis](https://github.com/darkroomengineering/lenis) 1.1.13 © darkroom.engineering, copied from npm | MIT, see `vendor/LENIS-LICENSE` | `vendor/lenis.min.js` |
 | Contact form | [@formspree/ajax](https://github.com/formspree/formspree-js) 1.1.5 © Level Technologies, LLC, copied from npm | MIT, see `vendor/FORMSPREE-LICENSE` | `vendor/formspree-ajax.min.js` |
-| Fonts | Bricolage Grotesque, IBM Plex Sans, IBM Plex Mono, served by [Google Fonts](https://fonts.google.com/) | SIL Open Font License 1.1 | `index.html` |
+| Fonts | Bricolage Grotesque, IBM Plex Sans, IBM Plex Mono, self-hosted from [Fontsource](https://fontsource.org/) packages | SIL Open Font License 1.1 | `vendor/fonts/`, `style.css` |

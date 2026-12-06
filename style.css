@@ -504,8 +504,9 @@ section { position: relative; }
 @media (max-width: 40rem) {
   .stats { grid-template-columns: 1fr 1fr; }
   .projects-featured, .projects-more, .form-row { grid-template-columns: 1fr; }
-  .nav-inner { gap: 1rem; }
-  .nav-links { gap: 1.1rem; }
+  /* Five links can't share a row with the logo and toggles on a phone: give them their own row. */
+  .nav-inner { gap: 1rem; flex-wrap: wrap; row-gap: 0; }
+  .nav-links { order: 3; flex: 1 0 100%; gap: .9rem; }
   .sod { padding: 1rem .75rem; }
   .cell { width: 1.75rem; height: 1.75rem; }
   .sod-foot { flex-direction: column; align-items: flex-start; }

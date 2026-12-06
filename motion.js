@@ -24,6 +24,37 @@
   }
   if (!M || calm) { root.classList.remove('js-motion'); return; }
 
+  /* Smooth scroll (Lenis): fine pointers only, off while the nav toggle has animations paused. Nav, anchor and
+     t-code jumps route through it; without it (touch, paused, no library) the browser scrolls natively. */
+  const L = window.Lenis;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let lenis = null, rafId = 0;
+  const stopLenis = () => { cancelAnimationFrame(rafId); if (lenis) lenis.destroy(); lenis = window.lenis = null; delete window.siteScrollTo; };
+  const startLenis = () => {
+    if (!L || lenis || !finePointer || root.dataset.motion === 'off') return;
+    lenis = window.lenis = new L({ lerp: .1 });
+    const frame = (t) => { lenis.raf(t); rafId = requestAnimationFrame(frame); };
+    rafId = requestAnimationFrame(frame);
+    // Same offset the CSS uses for native jumps, so the heading never lands under the nav. The target comes from the real
+    // scroll position (not Lenis's own), so a native scroll Lenis has not seen yet cannot skew it. Layout above the target
+    // can still shift mid-scroll (native smooth scroll re-aims as it goes; Lenis does not), so on arrival it re-aims once.
+    window.siteScrollTo = (el) => {
+      const to = () => Math.max(0, el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0));
+      lenis.scrollTo(to(), { duration: 1.1, onComplete: () => { if (lenis && Math.abs(to() - scrollY) > 2) lenis.scrollTo(to(), { duration: .35 }); } });
+    };
+  };
+  startLenis();
+  new MutationObserver(() => (root.dataset.motion === 'off' ? stopLenis() : startLenis()))
+    .observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]:not(.skip-link)');
+    const id = a && a.getAttribute('href').slice(1), el = id && document.getElementById(id);
+    if (!lenis || !el || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    history.pushState(null, '', '#' + id);
+    window.siteScrollTo(el);
+  });
+
   const { animate, inView, scroll, stagger, spring } = M;
   const hidden = [];
   const restore = () => {

@@ -327,7 +327,7 @@ function runTcode() {
   if (!id) return;
   tInput.value = '';
   tInput.blur();
-  $(id).scrollIntoView();
+  (window.siteScrollTo || ((el) => el.scrollIntoView()))($(id));
   document.dispatchEvent(new CustomEvent('jump', { detail: id })); // motion.js sweeps the heading
 }
 tForm.addEventListener('submit', (e) => { e.preventDefault(); runTcode(); });

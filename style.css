@@ -466,6 +466,11 @@ h4 { margin: .4rem 0 0; font: 600 .95rem/1.2 var(--body); color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+/* Lenis (vendor/lenis.min.js) takes over scrolling on fine pointers; it adds .lenis to <html>. Rules from lenis.css, MIT. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
 .js-motion .orbits .ring, .js-motion .orbits .orb-chip, .js-motion .orbits .core, .js-motion .hero-badge, .js-motion h1 .ch, .js-motion .hero-lede, .js-motion .hero-sub, .js-motion .hero-cta, .js-motion .sod, .js-motion [data-reveal] { opacity: 0; }
 h2 { position: relative; isolation: isolate; }
 h2 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }

@@ -371,8 +371,9 @@ h1 {
 .grants-small li { font-weight: 400; color: var(--muted); }
 .grants-small li::before { width: .4rem; height: .4rem; border-radius: 1px; }
 
-.skill-rows { margin-top: 2.5rem; }
-.skill-row { display: grid; grid-template-columns: 17rem 1fr; gap: 1rem 2rem; padding-block: 1.6rem; border-top: 1px solid var(--line); }
+.skill-rows { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 3.5rem; }
+.skill-row { padding-block: 1.6rem; border-top: 1px solid var(--line); }
+.skill-row h3 { margin-bottom: .9rem; }
 
 /* Experience as an SM37-style job overview */
 .joblog { margin-top: 3rem; font-variant-numeric: tabular-nums; }
@@ -397,7 +398,8 @@ h4 { margin: .4rem 0 0; font: 600 .95rem/1.2 var(--body); color: var(--muted); }
 /* Projects */
 .projects { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
 .projects-featured { grid-template-columns: repeat(2, 1fr); margin-top: 2.5rem; }
-.projects-more { grid-template-columns: repeat(3, 1fr); }
+.projects-more { grid-template-columns: 1fr; }
+.projects-more .project > p:not(.project-impact) { max-width: 78ch; }
 .project {
   position: relative; overflow: hidden; min-width: 0;
   display: flex; flex-direction: column; gap: .8rem; align-items: flex-start;
@@ -464,7 +466,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
-.js-motion .orbits .ring, .js-motion .orbits .orb-chip, .js-motion .orbits .core, .js-motion .hero-badge, .js-motion h1 .wi, .js-motion .hero-lede, .js-motion .hero-sub, .js-motion .hero-cta, .js-motion .sod, .js-motion [data-reveal] { opacity: 0; }
+.js-motion .skill-row h3, .js-motion .skill-row .grants li, .js-motion .orbits .ring, .js-motion .orbits .orb-chip, .js-motion .orbits .core, .js-motion .hero-badge, .js-motion h1 .wi, .js-motion .hero-lede, .js-motion .hero-sub, .js-motion .hero-cta, .js-motion .sod, .js-motion [data-reveal] { opacity: 0; }
 h2 { position: relative; isolation: isolate; }
 h2 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
 h2 .wi { display: inline-block; }
@@ -496,8 +498,7 @@ section { position: relative; }
 
 @media (max-width: 60rem) {
   .hero-grid, .about-grid, .contact-grid { grid-template-columns: 1fr; }
-  .projects-more { grid-template-columns: 1fr 1fr; }
-  .skill-row { grid-template-columns: 1fr; }
+  .skill-rows { grid-template-columns: 1fr; }
   .tcode { display: none; }
 }
 @media (max-width: 40rem) {
@@ -530,3 +531,16 @@ section { position: relative; }
 @keyframes pre-rise { from { transform: translateY(105%); } }
 @keyframes pre-draw { from { transform: scaleX(0); } }
 @keyframes pre-lift { to { transform: translateY(-101%); } }
+
+/* Side projects: a quiet row under the professional projects, so the SAP work stays the main story */
+.side { margin-top: 3.5rem; }
+.side-title { font-size: 1.15rem; }
+.side-note { color: var(--muted); margin-top: .25rem; }
+.side-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 3.5rem; }
+.side-item { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding-block: 1.1rem; border-top: 1px solid var(--line); }
+.side-item h4 { margin: 0; font: 600 1rem/1.3 var(--body); color: var(--ink); text-transform: none; letter-spacing: 0; }
+.side-item p { color: var(--muted); font-size: .92rem; margin-top: .2rem; }
+.side-item .project-link { white-space: nowrap; font-size: .92rem; }
+.side-links { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
+@media (max-width: 860px) { .side-list { grid-template-columns: 1fr; } }
+@media (max-width: 500px) { .side-item { flex-direction: column; align-items: flex-start; gap: .6rem; } .side-links { align-items: flex-start; } }

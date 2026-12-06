@@ -162,6 +162,21 @@
       }, { amount: .2 });
     });
 
+    /* skills: the four labelled groups form one grid. The labels fade up, then every chip scales in 0.5 to 1 in a random order
+       (the article-wall pattern on 13g), started when the grid reaches 70% of the viewport. */
+    const skillGrid = document.querySelector('.skill-rows');
+    if (skillGrid) {
+      const heads = $$('.skill-row h3', skillGrid), chips = $$('.skill-row .grants li', skillGrid);
+      const rank = chips.map((_, i) => i);
+      for (let i = rank.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rank[i], rank[j]] = [rank[j], rank[i]]; }
+      hide([...heads, ...chips]);
+      chips.forEach(c => { c.style.scale = '.5'; });
+      once(skillGrid, () => {
+        animate(heads, { opacity: [0, 1], translate: up(T.dist.sm) }, { duration: T.dur.slow, ease: T.ease, delay: stagger(.08) });
+        animate(chips, { opacity: [0, 1], scale: [.5, 1] }, { duration: 1, ease: [.65, 0, .35, 1], delay: (i) => rank[i] / chips.length * .6 });
+      }, { margin: '0px 0px -30% 0px' });
+    }
+
     /* landscape rings: rings open outward, then the chips pop in (opacity and scale only, so they never
        fight the CSS rotate/translate that keeps them orbiting) */
     const stage = document.querySelector('.orbits');

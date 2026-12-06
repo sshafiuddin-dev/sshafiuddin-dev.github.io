@@ -6,13 +6,13 @@
 # What the policy allows, and why:
 #   script-src   only this site's own files (all inline scripts live in boot.js and formspree-init.js), plus the
 #                Cloudflare Web Analytics beacon in case analytics is switched on for the project
-#   style-src    this site, Google Fonts' stylesheet, and inline styles (the animations and the Formspree script set them)
-#   font-src     Google Fonts' files
+#   style-src    this site and inline styles (the animations and the Formspree script set them)
+#   font-src     this site's own font files
 #   connect-src  Formspree (contact form) and the Cloudflare analytics beacon
 #   form-action  the contact form posts to Formspree if its script has not loaded
 #   frame-ancestors 'none'  no other site may show these pages in a frame (clickjacking)
 /*
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://formspree.io https://cloudflareinsights.com; form-action 'self' https://formspree.io; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://formspree.io https://cloudflareinsights.com; form-action 'self' https://formspree.io; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
